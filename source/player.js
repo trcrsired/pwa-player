@@ -2637,11 +2637,12 @@ function isVideoRotated() {
          video.classList.contains("rot270");
 }
 
-// While the dock is visible, subtitles are parked on the first line at the top
-// of the video. Cues grow downward from their first line, so multi-line
+// While the dock is visible, subtitles are parked just under the top edge of
+// the video. The percentage (rather than a line number) keeps the gap small at
+// every video size; cues grow downward from their first line, so multi-line
 // subtitles stay fully visible instead of losing their last line under the
 // dock (or being lifted to an arbitrary height above it).
-const SUBTITLE_PARKED_LINE = 1;
+const SUBTITLE_PARKED_LINE_PERCENT = 2;
 
 // Cues parked at the top, with the settings to restore when the dock hides.
 // A WeakMap keeps this tied to the cue objects the track owns.
@@ -2679,12 +2680,12 @@ function updateSubtitlePosition(controlsVisible) {
         if (!parkedCues.has(cue)) {
           parkedCues.set(cue, { line: cue.line, snapToLines: cue.snapToLines });
         }
-        cue.snapToLines = true;
-        if (cue.line !== SUBTITLE_PARKED_LINE) {
+        cue.snapToLines = false;
+        if (cue.line !== SUBTITLE_PARKED_LINE_PERCENT) {
           // Chrome ignores the first line value written after 'auto' unless the
           // cue is nudged first (crbug.com/1308892).
           cue.line = 0;
-          cue.line = SUBTITLE_PARKED_LINE;
+          cue.line = SUBTITLE_PARKED_LINE_PERCENT;
         }
       } else {
         const saved = parkedCues.get(cue);

@@ -1,4 +1,4 @@
-const PWAPLAYER_VERSION = "494";
+const PWAPLAYER_VERSION = "495";
 const CACHE_NAME = `pwa-player-cache-v${PWAPLAYER_VERSION}`;
 const urlsToCache = [
   "./",
