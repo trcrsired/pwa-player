@@ -2637,10 +2637,38 @@ function isVideoRotated() {
          video.classList.contains("rot270");
 }
 
+// Subtitles are rendered by the browser and positioned in whole cue lines, so
+// the dock has to be converted to a line count. Chrome sizes cue text from the
+// video's smaller side (5% of it is the cue font size); using the font size
+// itself as the line height underestimates the real line box a little, which
+// makes the lift round up and keeps multi-line cues above the dock instead of
+// hiding their last line under it.
+const CUE_FONT_SIZE_RATIO = 0.05;
+const SUBTITLE_DOCK_GAP = 16;
+
+// Cues that are currently lifted, with the settings to restore when the dock
+// hides. A WeakMap keeps this tied to the cue objects the track owns.
+const liftedCues = new WeakMap();
+
+function isSubtitleOrCaptionTrack(track) {
+  return track.kind === 'subtitles' || track.kind === 'captions';
+}
+
+// Only cues sitting on the bottom (auto line) or below the target line are
+// moved; a line the author placed higher than the dock stays where it is.
+function cueNeedsLift(cue, liftLine) {
+  if (cue.line === 'auto') {
+    return true;
+  }
+  if (typeof cue.line !== 'number' || !cue.snapToLines) {
+    // Percentage lines are measured from the top and are deliberate choices.
+    return false;
+  }
+  return cue.line < 0 && cue.line > liftLine;
+}
+
 // Adjust subtitle position to avoid overlap with controls
 function updateSubtitlePosition(controlsVisible) {
-  const tracks = video.textTracks;
-
   // If an overlay view is active, treat as controls not visible (bottom position)
   const activeView = getActiveView();
   if (activeView) {
@@ -2655,31 +2683,48 @@ function updateSubtitlePosition(controlsVisible) {
     controlsVisible = false;
   }
 
+  // line:-1 puts the cue on the bottom edge and every further line lifts it by
+  // one line box, so turn the space the dock occupies into a line number.
+  let liftLine = 0;
+  if (controlsVisible) {
+    const videoRect = video.getBoundingClientRect();
+    const controlsRect = controls.getBoundingClientRect();
+    const minSide = Math.min(videoRect.width, videoRect.height);
+    if (controlsRect.height > 0 && minSide > 0) {
+      const liftPx = videoRect.bottom - controlsRect.top + SUBTITLE_DOCK_GAP;
+      if (liftPx > 0) {
+        const lineHeight = minSide * CUE_FONT_SIZE_RATIO;
+        liftLine = -(1 + Math.ceil(liftPx / lineHeight));
+      }
+    }
+  }
+
+  const tracks = video.textTracks;
   for (let i = 0; i != tracks.length; ++i) {
     const track = tracks[i];
-    if (track.kind === 'subtitles' || track.kind === 'captions') {
-      for (let j = 0; j != track.cues.length; ++j) {
-        const cue = track.cues[j];
-        if (controlsVisible) {
-          // Calculate position relative to control bar
-          const videoRect = video.getBoundingClientRect();
-          const controlsRect = controls.getBoundingClientRect();
+    if (!isSubtitleOrCaptionTrack(track) || !track.cues) {
+      continue;
+    }
+    for (let j = 0; j != track.cues.length; ++j) {
+      const cue = track.cues[j];
+      const saved = liftedCues.get(cue);
 
-          // Position subtitle above the control bar with room for multi-line
-          // gap includes space for potential 2-3 lines of subtitles
-          const gap = 80; // extra gap for multi-line subtitles
-          const subtitleBottom = videoRect.bottom - controlsRect.top + gap;
-          const percentageFromTop = ((videoRect.height - subtitleBottom) / videoRect.height) * 100;
-
-          cue.snapToLines = false;
-          cue.line = Math.max(0, Math.min(100, percentageFromTop));
-          cue.position = 50;
-          cue.align = 'center';
-        } else {
-          // Reset to default bottom positioning
-          cue.snapToLines = true;
-          cue.line = 'auto';
+      if (liftLine !== 0 && (saved || cueNeedsLift(cue, liftLine))) {
+        if (!saved) {
+          liftedCues.set(cue, { line: cue.line, snapToLines: cue.snapToLines });
         }
+        cue.snapToLines = true;
+        if (cue.line !== liftLine) {
+          // Chrome ignores the first line value written after 'auto' unless the
+          // cue is nudged first (crbug.com/1308892).
+          cue.line = 0;
+          cue.line = liftLine;
+        }
+      } else if (saved) {
+        // Put the cue back where it was once the dock is out of the way.
+        cue.snapToLines = saved.snapToLines;
+        cue.line = saved.line;
+        liftedCues.delete(cue);
       }
     }
   }
