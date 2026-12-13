@@ -69,10 +69,13 @@ async function main() {
 
     const cctv1 = curated.find((ch) => ch.name === "CCTV-1 (CCTV-1 综合)");
     check(!!cctv1, "CCTV-1 is still present");
-    check(!!cctv1 && channelUrls(cctv1).includes("https://tv.cctv.com/live/cctv1/index.shtml"),
-        "CCTV-1 has the official page as an extra URL");
+    check(!!cctv1 && channelUrls(cctv1).some((url) => url.includes("cdrmldcctv1_1")),
+        "CCTV-1 has the official CDN HLS URL");
     check(!!cctv1 && channelUrls(cctv1).some((url) => url.includes("63.141.230.178")),
         "CCTV-1 keeps its original stream URL");
+    check(curated.some((ch) => /^CCTV America/.test(ch.name)), "CCTV America is present");
+    const pageUrls = curated.flatMap(channelUrls).filter((url) => url.includes("tv.cctv.com/live/"));
+    check(pageUrls.length === 0, "no non-working CCTV iframe page URLs remain");
 
     // 3. Committed JSON sanity.
     const catalogue = JSON.parse(fs.readFileSync(cataloguePath, "utf8"));
@@ -102,6 +105,8 @@ async function main() {
     }
     check(!badChannel, `every JSON channel has a name, URL${badChannel ? ` (bad: ${JSON.stringify(badChannel)})` : ""}`);
     check(radioCount > 100, "catalogue JSON contains radio stations");
+    const chinaRadio = catalogue.channels.filter((ch) => ch.radio && /\(CN\)$/.test(ch.name));
+    check(chinaRadio.length >= 15, "catalogue JSON contains China radio stations");
     check(urls > 10000, "catalogue JSON contains the iptv-org streams");
 
     // 4. Load the JSON through the wasm parser, as the browser does.

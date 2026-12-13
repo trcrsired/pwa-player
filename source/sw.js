@@ -1,4 +1,4 @@
-const PWAPLAYER_VERSION = "496";
+const PWAPLAYER_VERSION = "497";
 const CACHE_NAME = `pwa-player-cache-v${PWAPLAYER_VERSION}`;
 const urlsToCache = [
   "./",
@@ -25,7 +25,6 @@ const urlsToCache = [
   "./locale.js",
   "./wasm.js",
   "./pwaplayer.wasm",
-  "./iptvchannels.json",
   "./locales/en.json",
   "./locales/zhcn.json",
   "./locales/ja.json",
@@ -86,10 +85,22 @@ We treat .local, .lan, .internal for future expansions
     return; // Let browser handle LAN traffic
   }
 
+  // The IPTV/radio catalogue is deliberately NOT precached: it is large and
+  // most visits never open the IPTV view. Cache it after the first successful
+  // on-demand fetch so later opens work offline too.
+  const isCatalogue = url.origin === self.location.origin &&
+    url.pathname.endsWith("/iptvchannels.json");
+
   event.respondWith(
     caches.match(event.request).then(cached => {
       if (cached) return cached;
-      return fetch(event.request).catch(() => {
+      return fetch(event.request).then(response => {
+        if (isCatalogue && response.ok) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy));
+        }
+        return response;
+      }).catch(() => {
         return new Response("Offline", { status: 503 });
       });
     })

@@ -532,21 +532,22 @@ body.side-bottom .content {
 
 .iptv-filters {
     display: flex;
-    align-items: stretch;
-    gap: 10px;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
     margin-bottom: 12px;
 }
 
 .iptv-filters .search-input {
-    flex: 1;
-    min-width: 0;
+    width: 100%;
     margin-bottom: 0;
 }
 
 .iptv-kind-select {
     width: auto;
-    min-width: 7.5em;
+    min-width: 0;
     margin-bottom: 0;
+    padding: 8px 12px;
 }
 
 .iptv-page-position {

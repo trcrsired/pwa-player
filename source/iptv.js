@@ -484,6 +484,15 @@ function updatePagination(total, pages, perPage) {
 let renderTicket = 0;
 
 async function renderIPTVList(searchFilter = "", page = undefined) {
+    // Cold start: settings/language events can call this while the view is
+    // closed. Do not fetch or parse the catalogue until IPTV is actually
+    // opened; the view observer below renders it then.
+    const view = document.getElementById("iptvView");
+    const catalogueLoaded = window.pwaIptvCatalogue && window.pwaIptvCatalogue.ready;
+    if (view && view.classList.contains("hidden") && !catalogueLoaded) {
+        return;
+    }
+
     const ticket = ++renderTicket;
     const filter = (searchFilter || "").trim().toLowerCase();
     const kind = getIptvKind();

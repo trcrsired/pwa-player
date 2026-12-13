@@ -22,7 +22,22 @@ export const iptvChannels = [
   { name: "NBC News Now", url: "https://xumo-drct-nbcnn-ir8ze.fast.nbcuni.com/live/master.m3u8" },
   { name: "NBC Sports", url: "https://xumo-xumoent-vc-122-sjv70.fast.nbcuni.com/live/master.m3u8" },
   { name: "NBC Comedy Vault", url: "https://xumo-xumoent-vc-105-z0vpm.fast.nbcuni.com/live/master.m3u8" },
-  { name: "CCTV-4 Europe", urls: ["https://dash2.antik.sk/live/test_cctv_tizen/playlist.m3u8", "https://tv.cctv.com/live/cctveurope/index.shtml"] },
+  {
+    name: "CCTV-4 Europe",
+    urls: [
+      "https://dash2.antik.sk/live/test_cctv_tizen/playlist.m3u8",
+      "https://ldocctvwbcdbd.a.bdydns.com/ldocctvwbcd/cdrmldcctveurope_1/index.m3u8?b=200-2100",
+      "https://ldocctvwbcdbyte.volcfcdn.com/ldocctvwbcd/cdrmldcctveurope_1/index.m3u8?b=200-2100"
+    ]
+  },
+  {
+    name: "CCTV America (CCTV-4 美洲)",
+    nameLocalized: { zhcn: "CCTV-4 美洲" },
+    urls: [
+      "https://ldocctvwbcdbd.a.bdydns.com/ldocctvwbcd/cdrmldcctvamerica_1/index.m3u8?b=200-2100",
+      "https://ldocctvwbcdbyte.volcfcdn.com/ldocctvwbcd/cdrmldcctvamerica_1/index.m3u8?b=200-2100"
+    ]
+  },
   {
     name: "CCTV-13 News",
     urls: [
@@ -452,18 +467,27 @@ export const iptvChannels = [
     urls: [
       "http://63.141.230.178/live/cctv1hd.m3u8",
       "http://69.30.246.194/live/cctv1.m3u8",
-      "https://tv.cctv.com/live/cctv1/index.shtml",
+      "https://ldncctvwbcdks.v.kcdnvip.com/ldncctvwbcd/cdrmldcctv1_1/index.m3u8?b=200-2100",
+      "https://ldncctvwbcdbd.a.bdydns.com/ldncctvwbcd/cdrmldcctv1_1/index.m3u8?b=200-2100"
     ]
   },
   {
     name: "CCTV-2 (CCTV-2 财经)",
     nameLocalized: { zhcn: "CCTV-2 财经" },
-    urls: ["http://63.141.230.178/live/cctv2hd.m3u8", "https://tv.cctv.com/live/cctv2/index.shtml"]
+    urls: [
+      "http://63.141.230.178/live/cctv2hd.m3u8",
+      "https://ldocctvwbcdbyte.volcfcdn.com/ldocctvwbcd/cdrmldcctv2_1/index.m3u8?b=200-2100",
+      "https://ldocctvwbcdbd.a.bdydns.com/ldocctvwbcd/cdrmldcctv2_1/index.m3u8?b=200-2100"
+    ]
   },
   {
     name: "CCTV-3 (CCTV-3 综艺)",
     nameLocalized: { zhcn: "CCTV-3 综艺" },
-    urls: ["http://63.141.230.178/live/cctv3hd.m3u8", "https://tv.cctv.com/live/cctv3/index.shtml"]
+    urls: [
+      "http://63.141.230.178/live/cctv3hd.m3u8",
+      "https://ldocctvwbcdks.v.kcdnvip.com/ldocctvwbcd/cdrmldcctv3_1/index.m3u8?b=200-1200",
+      "https://ldocctvwbcdbd.a.bdydns.com/ldocctvwbcd/cdrmldcctv3_1/index.m3u8?b=200-1200"
+    ]
   },
   {
     name: "CCTV-4 (CCTV-4 中文国际)",
@@ -471,7 +495,8 @@ export const iptvChannels = [
     urls: [
       "http://63.141.230.178/live/cctv4hd.m3u8",
       "http://69.30.246.194/live/cctv4.m3u8",
-      "https://tv.cctv.com/live/cctv4/index.shtml",
+      "https://ldocctvwbcdbyte.volcfcdn.com/ldocctvwbcd/cdrmldcctv4_1/index.m3u8?b=200-2100",
+      "https://ldocctvwbcdbd.a.bdydns.com/ldocctvwbcd/cdrmldcctv4_1/index.m3u8?b=200-2100"
     ]
   },
   {
@@ -480,7 +505,8 @@ export const iptvChannels = [
     urls: [
       "http://63.141.230.178/live/cctv5hd.m3u8",
       "http://69.30.246.194/live/cctv5.m3u8",
-      "https://tv.cctv.com/live/cctv5/index.shtml",
+      "https://ldcctvwbcdbyte.volcfcdn.com/ldcctvwbcd/cdrmldcctv5_1/index.m3u8?b=200-2100",
+      "https://ldcctvwbcdbd.a.bdydns.com/ldcctvwbcd/cdrmldcctv5_1/index.m3u8?b=200-2100"
     ]
   },
   {
@@ -490,33 +516,54 @@ export const iptvChannels = [
       "http://63.141.230.178/live/cctv5p.m3u8",
       "http://69.30.246.194/live/cctv5p.m3u8",
       "http://107.150.60.122/live/cctv5p.m3u8",
-      "https://tv.cctv.com/live/cctv5plus/index.shtml",
+      "https://ldcctvwbcdbd.a.bdydns.com/ldcctvwbcd/cdrmldcctv5plus_1/index.m3u8?b=200-2100",
+      "https://ldcctvwbcdbyte.volcfcdn.com/ldcctvwbcd/cdrmldcctv5plus_1/index.m3u8?b=200-2100"
     ]
   },
   {
     name: "CCTV-6 (CCTV-6 电影)",
     nameLocalized: { zhcn: "CCTV-6 电影" },
-    urls: ["http://63.141.230.178/live/cctv6hd.m3u8", "https://tv.cctv.com/live/cctv6/index.shtml"]
+    urls: [
+      "http://63.141.230.178/live/cctv6hd.m3u8",
+      "https://ldocctvwbcdbd.a.bdydns.com/ldocctvwbcd/cdrmldcctv6_1/index.m3u8?b=200-1200",
+      "https://ldocctvwbcdbyte.volcfcdn.com/ldocctvwbcd/cdrmldcctv6_1/index.m3u8?b=200-1200"
+    ]
   },
   {
     name: "CCTV-7 (CCTV-7 国防军事)",
     nameLocalized: { zhcn: "CCTV-7 国防军事" },
-    urls: ["http://63.141.230.178/live/cctv7hd.m3u8", "https://tv.cctv.com/live/cctv7/index.shtml"]
+    urls: [
+      "http://63.141.230.178/live/cctv7hd.m3u8",
+      "https://ldocctvwbcdks.v.kcdnvip.com/ldocctvwbcd/cdrmldcctv7_1/index.m3u8?b=200-2100",
+      "https://ldocctvwbcdbd.a.bdydns.com/ldocctvwbcd/cdrmldcctv7_1/index.m3u8?b=200-2100"
+    ]
   },
   {
     name: "CCTV-8 (CCTV-8 电视剧)",
     nameLocalized: { zhcn: "CCTV-8 电视剧" },
-    urls: ["http://63.141.230.178/live/cctv8hd.m3u8", "https://tv.cctv.com/live/cctv8/index.shtml"]
+    urls: [
+      "http://63.141.230.178/live/cctv8hd.m3u8",
+      "https://ldocctvwbcdks.v.kcdnvip.com/ldocctvwbcd/cdrmldcctv8_1/index.m3u8?b=200-1200",
+      "https://ldocctvwbcdbd.a.bdydns.com/ldocctvwbcd/cdrmldcctv8_1/index.m3u8?b=200-1200"
+    ]
   },
   {
     name: "CCTV-9 (CCTV-9 纪录)",
     nameLocalized: { zhcn: "CCTV-9 纪录" },
-    urls: ["http://63.141.230.178/live/cctv9hd.m3u8", "https://tv.cctv.com/live/cctv9/index.shtml"]
+    urls: [
+      "http://63.141.230.178/live/cctv9hd.m3u8",
+      "https://ldocctvwbcdbd.a.bdydns.com/ldocctvwbcd/cdrmldcctv9_1/index.m3u8?b=200-2100",
+      "https://ldocctvwbcdbyte.volcfcdn.com/ldocctvwbcd/cdrmldcctv9_1/index.m3u8?b=200-2100"
+    ]
   },
   {
     name: "CCTV-10 (CCTV-10 科教)",
     nameLocalized: { zhcn: "CCTV-10 科教" },
-    urls: ["http://63.141.230.178/live/cctv10hd.m3u8", "https://tv.cctv.com/live/cctv10/index.shtml"]
+    urls: [
+      "http://63.141.230.178/live/cctv10hd.m3u8",
+      "https://ldocctvwbcdbyte.volcfcdn.com/ldocctvwbcd/cdrmldcctv10_1/index.m3u8?b=200-2100",
+      "https://ldocctvwbcdbd.a.bdydns.com/ldocctvwbcd/cdrmldcctv10_1/index.m3u8?b=200-2100"
+    ]
   },
   {
     name: "CCTV-11 (CCTV-11 戏曲)",
@@ -524,7 +571,8 @@ export const iptvChannels = [
     urls: [
       "http://63.141.230.178/live/cctv11hd.m3u8",
       "http://69.30.246.194/live/cctv11.m3u8",
-      "https://tv.cctv.com/live/cctv11/index.shtml",
+      "https://ldocctvwbcdbd.a.bdydns.com/ldocctvwbcd/cdrmldcctv11_1/index.m3u8?b=200-2100",
+      "https://ldocctvwbcdbyte.volcfcdn.com/ldocctvwbcd/cdrmldcctv11_1/index.m3u8?b=200-2100"
     ]
   },
   {
@@ -533,7 +581,8 @@ export const iptvChannels = [
     urls: [
       "http://63.141.230.178/live/cctv12hd.m3u8",
       "http://69.30.246.194/live/cctv12.m3u8",
-      "https://tv.cctv.com/live/cctv12/index.shtml",
+      "https://ldocctvwbcdtxy.liveplay.myqcloud.com/ldocctvwbcd/cdrmldcctv12_1/index.m3u8?b=200-2100",
+      "https://ldocctvwbcdbd.a.bdydns.com/ldocctvwbcd/cdrmldcctv12_1/index.m3u8?b=200-2100"
     ]
   },
   {
@@ -542,7 +591,8 @@ export const iptvChannels = [
     urls: [
       "http://63.141.230.178/live/cctv13hd.m3u8",
       "http://69.30.246.194/live/cctv13.m3u8",
-      "https://tv.cctv.com/live/cctv13/index.shtml",
+      "https://ldncctvwbcdbyte.volcfcdn.com/ldncctvwbcd/cdrmldcctv13_1/index.m3u8?b=200-2100",
+      "https://ldncctvwbcdbd.a.bdydns.com/ldncctvwbcd/cdrmldcctv13_1/index.m3u8?b=200-2100"
     ]
   },
   {
@@ -551,7 +601,8 @@ export const iptvChannels = [
     urls: [
       "http://63.141.230.178/live/cctv14hd.m3u8",
       "http://69.30.246.194/live/cctv14.m3u8",
-      "https://tv.cctv.com/live/cctv14/index.shtml",
+      "https://ldocctvwbcdbyte.volcfcdn.com/ldocctvwbcd/cdrmldcctv14_1/index.m3u8?b=200-2100",
+      "https://ldocctvwbcdbd.a.bdydns.com/ldocctvwbcd/cdrmldcctv14_1/index.m3u8?b=200-2100"
     ]
   },
   {
@@ -560,7 +611,8 @@ export const iptvChannels = [
     urls: [
       "http://63.141.230.178/live/cctv15hd.m3u8",
       "http://69.30.246.194/live/cctv15.m3u8",
-      "https://tv.cctv.com/live/cctv15/index.shtml",
+      "https://ldocctvwbcdbd.a.bdydns.com/ldocctvwbcd/cdrmldcctv15_1/index.m3u8?b=200-2100",
+      "https://ldocctvwbcdbyte.volcfcdn.com/ldocctvwbcd/cdrmldcctv15_1/index.m3u8?b=200-2100"
     ]
   },
   {
@@ -569,7 +621,8 @@ export const iptvChannels = [
     urls: [
       "http://63.141.230.178/live/cctv16hd.m3u8",
       "http://69.30.246.194/live/cctv16.m3u8",
-      "https://tv.cctv.com/live/cctv16/index.shtml",
+      "https://ldcctvwbcdks.v.kcdnvip.com/ldcctvwbcd/cdrmldcctv16_1/index.m3u8?b=200-2100",
+      "https://ldcctvwbcdbd.a.bdydns.com/ldcctvwbcd/cdrmldcctv16_1/index.m3u8?b=200-2100"
     ]
   },
   {
@@ -578,7 +631,8 @@ export const iptvChannels = [
     urls: [
       "http://63.141.230.178/live/cctv17hd.m3u8",
       "http://69.30.246.194/live/cctv17.m3u8",
-      "https://tv.cctv.com/live/cctv17/index.shtml",
+      "https://ldocctvwbcdks.v.kcdnvip.com/ldocctvwbcd/cdrmldcctv17_1/index.m3u8?b=200-2100",
+      "https://ldocctvwbcdbd.a.bdydns.com/ldocctvwbcd/cdrmldcctv17_1/index.m3u8?b=200-2100"
     ]
   },
   { name: "CCTV-4 America", url: "https://global.cgtn.cicc.media.caton.cloud/master/cgtn-america.m3u8", cors: true },
