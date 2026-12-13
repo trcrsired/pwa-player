@@ -18,16 +18,16 @@ function ensureDir(dir) {
     fs.mkdirSync(dir, { recursive: true });
 }
 
-// Rebuild source/pwaplayer.wasm:
-//   1. cpp/iptvchannels.js  ->  cpp/iptv_channels_data.inc (C++ constexpr table)
-//   2. cpp/pwaplayer.cpp    ->  source/pwaplayer.wasm       (needs clang++)
-// The wasm output is a normal source/ asset, so the walk below copies it to
-// docs/ untouched (it is already binary and stripped).
+// Rebuild source/pwaplayer.wasm and the catalogue it parses:
+//   1. cpp/*channels.js -> source/iptvchannels.json (loaded on demand by JS)
+//   2. cpp/pwaplayer.cpp -> source/pwaplayer.wasm   (needs clang++)
+// Both are normal source/ assets, so the walk below copies them to docs/
+// untouched (the wasm is already binary and stripped).
 function buildWasm(root) {
     try {
-        execFileSync(process.execPath, [path.join(__dirname, "gen_iptv_cpp.js"), root], { stdio: "inherit" });
+        execFileSync(process.execPath, [path.join(__dirname, "gen_iptv_json.js"), root], { stdio: "inherit" });
     } catch (err) {
-        console.error("IPTV table codegen failed:", err.message);
+        console.error("IPTV catalogue codegen failed:", err.message);
     }
 
     try {

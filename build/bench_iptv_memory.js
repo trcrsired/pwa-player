@@ -1,25 +1,23 @@
 /*
  * bench_iptv_memory.js — compare the retained memory of
- *   (A) the previous pure JavaScript channel table, and
- *   (B) the current C++ constexpr table inside source/pwaplayer.wasm.
+ *   (A) parsing the shipped catalogue JSON in JavaScript, and
+ *   (B) the same JSON parsed by pwaplayer.wasm.
  *
  * Usage:
  *   node --expose-gc build/bench_iptv_memory.js [project_root]
  *
- * (A) is loaded from cpp/iptvchannels.js — the data source that used to be
- * shipped to the browser as source/iptvchannels.js.
  * Numbers are V8 numbers; a browser reports the same shape (JS heap for the
  * object graph, a separate ArrayBuffer backing store for wasm memory).
  */
 "use strict";
 
 const fs = require("fs");
-const os = require("os");
 const path = require("path");
+const nodeCrypto = require("crypto");
 
 const root = process.argv[2] || path.join(__dirname, "..");
 const wasmPath = path.join(root, "source", "pwaplayer.wasm");
-const dataPath = path.join(root, "cpp", "iptvchannels.js");
+const cataloguePath = path.join(root, "source", "iptvchannels.json");
 
 if (typeof global.gc !== "function") {
     console.error("Run me with: node --expose-gc build/bench_iptv_memory.js");
@@ -44,39 +42,33 @@ const delta = (after, before) => ({
     rss: after.rss - before.rss
 });
 
-async function measureOld() {
-    const tmp = path.join(os.tmpdir(), `iptvchannels-${process.pid}.mjs`);
-    const source = fs.readFileSync(dataPath, "utf8")
-        .replace(/export\s+const\s+iptvChannels\s*=/, "export const iptvChannels =");
-    fs.writeFileSync(tmp, source, "utf8");
-
+function measureOld(bytes) {
     const before = snapshot();
     const started = process.hrtime.bigint();
 
-    const { iptvChannels } = await import(`file://${tmp}`);
-    // Touch every entry the way the old renderer did, so V8 cannot keep any
+    const catalogue = JSON.parse(bytes.toString("utf8"));
+    // Touch every entry the way a JS renderer would, so V8 cannot keep any
     // string lazy or the object graph unmaterialised.
     let urls = 0;
-    for (const channel of iptvChannels) {
-        urls += channel.urls ? channel.urls.length : 1;
+    for (const channel of catalogue.channels) {
+        urls += channel.urls.length;
         void channel.name.length;
-        for (const url of channel.urls || [channel.url]) void url.length;
+        for (const url of channel.urls) void url.length;
     }
 
     const elapsed = Number(process.hrtime.bigint() - started) / 1e6;
     const after = snapshot();
-    fs.rmSync(tmp, { force: true });
 
     return {
-        label: "A. JS table (source/iptvchannels.js)",
-        detail: `${iptvChannels.length} channels, ${urls} urls`,
+        label: "A. JS JSON.parse",
+        detail: `${catalogue.channels.length} channels, ${urls} urls`,
         ...delta(after, before),
         wasmMemory: 0,
         elapsed
     };
 }
 
-async function measureNew() {
+async function measureNew(bytes) {
     const before = snapshot();
     const started = process.hrtime.bigint();
 
@@ -85,7 +77,8 @@ async function measureNew() {
         wasi_snapshot_preview1: {
             proc_exit(code) { throw new Error("exit " + code); },
             random_get(bufPtr, bufLen) {
-                crypto.getRandomValues(new Uint8Array(exports.memory.buffer, bufPtr, bufLen));
+                const webcrypto = globalThis.crypto || nodeCrypto.webcrypto;
+                webcrypto.getRandomValues(new Uint8Array(exports.memory.buffer, bufPtr, bufLen));
                 return 0;
             }
         }
@@ -94,15 +87,20 @@ async function measureNew() {
     exports = instance.exports;
     exports.__wasm_call_ctors();
 
+    const ptr = exports.pwa_catalogue_ptr(bytes.length);
+    new Uint8Array(exports.memory.buffer, ptr, bytes.length).set(bytes);
+    const count = exports.iptv_load_catalogue(bytes.length);
+    if (!count) throw new Error("catalogue parse failed: " + exports.iptv_load_error());
+
     // One rendered page (the only work done up front in the app).
-    exports.iptv_render_page(0, 0, 0, 50, 1, 0);
+    exports.iptv_render_page(0, 0, 0, 50, 1, 0, 1);
 
     const elapsed = Number(process.hrtime.bigint() - started) / 1e6;
     const after = snapshot();
 
     return {
-        label: "B. C++ table (source/pwaplayer.wasm)",
-        detail: `${exports.iptv_channel_count()} channels (linear memory ${fmt(exports.memory.buffer.byteLength)})`,
+        label: "B. pwaplayer.wasm JSON parser",
+        detail: `${count} channels (linear memory ${fmt(exports.memory.buffer.byteLength)})`,
         ...delta(after, before),
         wasmMemory: exports.memory.buffer.byteLength,
         elapsed
@@ -110,7 +108,8 @@ async function measureNew() {
 }
 
 (async () => {
-    const results = [await measureOld(), await measureNew()];
+    const bytes = fs.readFileSync(cataloguePath);
+    const results = [measureOld(bytes), await measureNew(bytes)];
     results.forEach((r) => {
         console.log(`${r.label}`);
         console.log(`  ${r.detail}`);

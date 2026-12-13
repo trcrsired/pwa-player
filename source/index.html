@@ -234,10 +234,21 @@
                     <button id="iptvClearBtn" class="btn danger" data-icon="trash"><span data-i18n="clear">Clear</span></button>
                     <span id="iptvChannelCount"></span>
                 </div>
-                <input type="search" id="iptvSearch" class="search-input" placeholder="Search channels..." data-i18n-placeholder="searchChannels" />
+                <div class="iptv-filters">
+                    <select id="iptvKind" class="language-select iptv-kind-select">
+                        <option value="tv" data-i18n="iptvKindTv">TV</option>
+                        <option value="radio" data-i18n="iptvKindRadio">Radio</option>
+                        <option value="all" data-i18n="iptvKindAll">All</option>
+                    </select>
+                    <input type="search" id="iptvSearch" class="search-input" placeholder="Search channels..." data-i18n-placeholder="searchChannels" />
+                </div>
                 <div id="iptvPagination" class="iptv-pagination hidden">
                     <button id="iptvPrevPage" class="btn btn-small" data-icon="chevronLeft" data-i18n-title="previousPage"></button>
-                    <span id="iptvPageInfo" class="iptv-page-info"></span>
+                    <span class="iptv-page-position">
+                        <input type="number" id="iptvPageInput" class="iptv-page-input" min="1" step="1" inputmode="numeric">
+                        <span class="iptv-page-separator">/</span>
+                        <span id="iptvPageTotal" class="iptv-page-total">1</span>
+                    </span>
                     <button id="iptvNextPage" class="btn btn-small" data-icon="chevronRight" data-i18n-title="nextPage"></button>
                 </div>
                 <ul id="iptvList" class="list"></ul>
@@ -592,6 +603,7 @@
         <script src="platforms/applemusic.js"></script>
         <script src="platforms/kick.js"></script>
         <script src="platforms/neteasemusic.js"></script>
+        <script src="platforms/cctv.js"></script>
         <script src="embeddedplayer.js"></script>
         <script src="player.js"></script>
         <script src="iptv.js" type="module"></script>

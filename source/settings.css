@@ -530,11 +530,53 @@ body.side-bottom .content {
     display: none;
 }
 
-.iptv-page-info {
+.iptv-filters {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    margin-bottom: 12px;
+}
+
+.iptv-filters .search-input {
+    flex: 1;
+    min-width: 0;
+    margin-bottom: 0;
+}
+
+.iptv-kind-select {
+    width: auto;
+    min-width: 7.5em;
+    margin-bottom: 0;
+}
+
+.iptv-page-position {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     font-size: 13px;
     color: var(--subtle);
-    min-width: 6em;
+}
+
+.iptv-page-input {
+    width: 4.5em;
+    padding: 6px 8px;
+    font: inherit;
+    font-size: 13px;
     text-align: center;
+    color: var(--fg);
+    background: var(--card-bg);
+    border: 0.5px solid var(--card-border);
+    border-radius: 8px;
+    box-sizing: border-box;
+}
+
+.iptv-page-input:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px rgba(10, 132, 255, 0.3);
+}
+
+.iptv-page-total {
+    min-width: 2em;
 }
 
 .iptv-pagination .btn[disabled] {
@@ -609,6 +651,11 @@ body.side-bottom .content {
 
 .iptv-http-badge {
     background: #007aff;
+    color: white;
+}
+
+.iptv-radio-badge {
+    background: #7b1fa2;
     color: white;
 }
 

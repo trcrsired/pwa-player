@@ -1,4 +1,4 @@
-const PWAPLAYER_VERSION = "495";
+const PWAPLAYER_VERSION = "496";
 const CACHE_NAME = `pwa-player-cache-v${PWAPLAYER_VERSION}`;
 const urlsToCache = [
   "./",
@@ -25,6 +25,7 @@ const urlsToCache = [
   "./locale.js",
   "./wasm.js",
   "./pwaplayer.wasm",
+  "./iptvchannels.json",
   "./locales/en.json",
   "./locales/zhcn.json",
   "./locales/ja.json",

@@ -1,15 +1,15 @@
 /* pwaplayer.wasm loader + thin JS facade.
  *
  * The WebAssembly module (built from cpp/pwaplayer.cpp, see cpp/build.sh) owns:
- *   - the whole built-in IPTV channel catalogue as a flat C++ constexpr table,
+ *   - parsing the IPTV/radio catalogue JSON (iptvchannels.json),
  *   - the filtering / paging / DOM markup rendering of that catalogue,
  *   - the queue shuffle permutation (::std::shuffle over fast_io entropy).
  *
- * UI translations are deliberately NOT here: see build/bench_locale.js.
+ * The catalogue is fetched only when the IPTV view is opened, then copied into
+ * the module and parsed there. JS never keeps a channel object graph, so there
+ * is nothing for the garbage collector to trace beyond the module memory.
  *
- * The helpers below never keep a JS copy of the catalogue, so the browser does
- * not allocate ~671 channel objects plus ~750 URL strings, and there is nothing
- * for the garbage collector to trace beyond the module memory itself.
+ * UI translations are deliberately NOT here: see build/bench_locale.js.
  *
  * Everything degrades gracefully: if the module is missing or the browser has
  * no WebAssembly support, pwaWasm.ready stays false and the callers fall back.
@@ -86,6 +86,69 @@
         }
     })();
 
+    /* ---- on-demand IPTV/radio catalogue ----------------------------- */
+
+    const CATALOGUE_URL = "iptvchannels.json";
+    const catalogueState = {
+        ready: false,
+        failed: false,
+        count: 0,
+        error: 0
+    };
+    window.pwaIptvCatalogue = catalogueState;
+    let cataloguePromise = null;
+
+    async function loadCatalogue() {
+        const ex = await window.pwaWasmReady;
+        if (!ex) {
+            catalogueState.failed = true;
+            return false;
+        }
+        try {
+            const response = await fetch(CATALOGUE_URL);
+            if (!response.ok) {
+                throw new Error(`HTTP ${response.status}`);
+            }
+            const bytes = new Uint8Array(await response.arrayBuffer());
+            if (bytes.length === 0) {
+                throw new Error("empty catalogue");
+            }
+            const ptr = ex.pwa_catalogue_ptr(bytes.length);
+            // pwa_catalogue_ptr may grow the module memory: create the view
+            // after the call, never before it.
+            new Uint8Array(ex.memory.buffer, ptr, bytes.length).set(bytes);
+            const count = ex.iptv_load_catalogue(bytes.length);
+            if (!count) {
+                catalogueState.error = ex.iptv_load_error ? ex.iptv_load_error() : 1;
+                throw new Error(`catalogue parse error ${catalogueState.error}`);
+            }
+            catalogueState.ready = true;
+            catalogueState.failed = false;
+            catalogueState.count = count;
+            catalogueState.error = 0;
+            return true;
+        } catch (err) {
+            catalogueState.ready = false;
+            catalogueState.failed = true;
+            console.error("Failed to load the IPTV catalogue:", err);
+            return false;
+        }
+    }
+
+    // Resolves true once the JSON has been parsed by the module. A failed load
+    // clears the promise so opening the view again retries.
+    window.ensureIptvCatalogue = function () {
+        if (!cataloguePromise) {
+            cataloguePromise = loadCatalogue().then((ok) => {
+                if (!ok) {
+                    cataloguePromise = null;
+                }
+                return ok;
+            });
+        }
+        return cataloguePromise;
+    };
+
     /* ---- helpers ---------------------------------------------------- */
 
     // Memory can grow during a call, so every access reads a fresh view.
@@ -156,25 +219,28 @@
             url: urls[0],
             urls,
             nsfw: (flags & 1) !== 0,
-            cors: (flags & 2) !== 0
+            cors: (flags & 2) !== 0,
+            radio: (flags & 4) !== 0
         };
     };
 
-    window.pwaIptvFilteredCount = function (search, includeNsfw) {
-        if (!state.ready) return 0;
+    // kind: 0 = all, 1 = TV, 2 = radio (mirrors channel_kind in pwaplayer.cpp).
+    window.pwaIptvFilteredCount = function (search, includeNsfw, kind = 0) {
+        if (!state.ready || !catalogueState.ready) return 0;
         const ex = state.exports;
         const n = writeInput(search);
-        return ex.iptv_filtered_count(ex.pwa_input_ptr(), n, includeNsfw ? 1 : 0);
+        return ex.iptv_filtered_count(ex.pwa_input_ptr(), n, includeNsfw ? 1 : 0, kind >>> 0);
     };
 
     // Renders filtered ordinals [start, start + count) into DOM-ready markup.
-    window.pwaIptvRenderPage = function (search, start, count, includeNsfw, lang) {
-        if (!state.ready) return null;
+    window.pwaIptvRenderPage = function (search, start, count, includeNsfw, lang, kind = 0) {
+        if (!state.ready || !catalogueState.ready) return null;
         const ex = state.exports;
         const n = writeInput(search);
         const rendered = ex.iptv_render_page(
             ex.pwa_input_ptr(), n, start >>> 0, count >>> 0,
-            includeNsfw ? 1 : 0, lang === undefined ? window.pwaLangId() : lang);
+            includeNsfw ? 1 : 0, lang === undefined ? window.pwaLangId() : lang,
+            kind >>> 0);
         if (!rendered) return { html: "", rendered: 0 };
         return { html: readOut(ex.iptv_html_ptr(), ex.iptv_html_len()), rendered };
     };

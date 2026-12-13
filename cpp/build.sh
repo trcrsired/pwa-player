@@ -25,6 +25,9 @@ fi
 
 EXPORTS="
 -Wl,--export=__wasm_call_ctors
+-Wl,--export=pwa_catalogue_ptr
+-Wl,--export=iptv_load_catalogue
+-Wl,--export=iptv_load_error
 -Wl,--export=iptv_channel_count
 -Wl,--export=iptv_channel_name
 -Wl,--export=iptv_channel_url_count
@@ -49,8 +52,9 @@ mkdir -p "$ROOT/source"
 # shellcheck disable=SC2086
 "$CXX" --config="$CONFIG" \
     -fherbceptions -lherbceptions \
-    -O3 -flto -s \
+    -O3 -flto=thin -s \
     -fno-exceptions -fno-rtti \
+    -fno-unwind-tables -fno-asynchronous-unwind-tables -fno-ident \
     -nostartfiles -Wl,--no-entry \
     $EXPORTS \
     -o "$ROOT/source/pwaplayer.wasm" \

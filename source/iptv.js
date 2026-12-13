@@ -1,9 +1,9 @@
 /*
  * IPTV channel browser.
  *
- * The built-in channel catalogue lives in pwaplayer.wasm as a C++ constexpr
- * table (see cpp/pwaplayer.cpp). C++ also does the search filtering, the
- * paging and the <li> markup generation, so this file only:
+ * The built-in channel catalogue is iptvchannels.json, fetched on demand and
+ * parsed by pwaplayer.wasm (see cpp/pwaplayer.cpp). C++ also does the search
+ * filtering, the paging and the <li> markup generation, so this file only:
  *   - keeps the user's own channels (IndexedDB) which are always JS side,
  *   - splits one page between custom channels and built-in ones,
  *   - handles all clicks through a single delegated listener,
@@ -13,6 +13,8 @@ const iptvBtn = document.getElementById("iptvBtn");
 const iptvBackBtn = document.getElementById("iptvBackBtn");
 const iptvList = document.getElementById("iptvList");
 const iptvSearch = document.getElementById("iptvSearch");
+const iptvKindSelect = document.getElementById("iptvKind");
+const iptvPageInput = document.getElementById("iptvPageInput");
 
 // Custom IPTV channels storage key
 const CUSTOM_IPTV_KEY = "customIptvChannels";
@@ -22,6 +24,31 @@ const DEFAULT_CHANNELS_PER_PAGE = 50;
 let iptvPage = 0;
 // Last loaded custom channels, indexed by their storage position.
 let customChannelsCache = [];
+
+// Category filter shown above the list. "tv" keeps the app's historic view;
+// "radio" shows only the radio-browser stations and hides custom channels.
+const IPTV_KIND_KEY = "iptvChannelKind";
+const IPTV_KIND_IDS = { all: 0, tv: 1, radio: 2 };
+const DEFAULT_IPTV_KIND = "tv";
+
+function getIptvKind() {
+    const value = localStorage.getItem(IPTV_KIND_KEY);
+    return Object.prototype.hasOwnProperty.call(IPTV_KIND_IDS, value)
+        ? value
+        : DEFAULT_IPTV_KIND;
+}
+
+function getIptvKindId() {
+    return IPTV_KIND_IDS[getIptvKind()];
+}
+
+if (iptvKindSelect) {
+    iptvKindSelect.value = getIptvKind();
+    iptvKindSelect.addEventListener("change", () => {
+        localStorage.setItem(IPTV_KIND_KEY, iptvKindSelect.value);
+        renderIPTVList(iptvSearch.value.trim().toLowerCase(), 0);
+    });
+}
 
 function getIptvChannelsPerPage() {
     const raw = localStorage.getItem("iptvChannelsPerPage");
@@ -158,6 +185,17 @@ document.getElementById("iptvPrevPage")?.addEventListener("click", () => {
 });
 document.getElementById("iptvNextPage")?.addEventListener("click", () => {
     renderIPTVList(iptvSearch.value.trim().toLowerCase(), iptvPage + 1);
+});
+
+// The page number is an input so a far-away page can be typed directly.
+// `change` fires on Enter and on blur, which is exactly when we want to jump.
+iptvPageInput?.addEventListener("change", () => {
+    const pages = Math.max(1, parseInt(iptvPageInput.max, 10) || 1);
+    let page = parseInt(iptvPageInput.value, 10);
+    if (!Number.isFinite(page)) page = iptvPage + 1;
+    page = Math.min(Math.max(1, page), pages);
+    iptvPageInput.value = String(page);
+    renderIPTVList(iptvSearch.value.trim().toLowerCase(), page - 1);
 });
 
 // Share/copy helpers used by both the built-in and the custom channel menus.
@@ -421,11 +459,17 @@ function updatePagination(total, pages, perPage) {
     const paged = perPage > 0 && pages > 1;
     bar.classList.toggle("hidden", !paged);
 
-    const info = document.getElementById("iptvPageInfo");
-    if (info) {
-        info.textContent = paged
-            ? t('pageOf', { current: iptvPage + 1, total: pages })
-            : "";
+    const pageInput = document.getElementById("iptvPageInput");
+    if (pageInput) {
+        pageInput.value = String(iptvPage + 1);
+        pageInput.min = "1";
+        pageInput.max = String(pages);
+        pageInput.disabled = !paged;
+        pageInput.setAttribute("aria-label", t('pageOf', { current: iptvPage + 1, total: pages }));
+    }
+    const pageTotal = document.getElementById("iptvPageTotal");
+    if (pageTotal) {
+        pageTotal.textContent = String(pages);
     }
     const prev = document.getElementById("iptvPrevPage");
     const next = document.getElementById("iptvNextPage");
@@ -442,24 +486,45 @@ let renderTicket = 0;
 async function renderIPTVList(searchFilter = "", page = undefined) {
     const ticket = ++renderTicket;
     const filter = (searchFilter || "").trim().toLowerCase();
-    iptvList.innerHTML = "";
-
+    const kind = getIptvKind();
+    const kindId = getIptvKindId();
+    // Keep the visible selector in sync after a profile import or storage edit.
+    if (iptvKindSelect) iptvKindSelect.value = kind;
+    // Custom channels are user-entered; treat them as TV entries.
+    const includeCustom = kind !== "radio";
     const unlocked = isNsfwUnlocked();
 
-    // Custom channels (JS side, filtering is trivial for a handful of entries)
-    customChannelsCache = await loadCustomIptvChannels();
-    // A newer render started while IndexedDB was answering: drop this one.
+    iptvList.innerHTML = "";
+    const loadingHint = document.createElement("li");
+    loadingHint.className = "iptv-hint";
+    loadingHint.textContent = t('loadingChannels', "Loading channels...");
+    iptvList.appendChild(loadingHint);
+
+    // The catalogue JSON is fetched only when the view is actually opened, and
+    // the custom channel read runs alongside it.
+    const [catalogueReady, custom] = await Promise.all([
+        typeof window.ensureIptvCatalogue === "function"
+            ? window.ensureIptvCatalogue()
+            : Promise.resolve(false),
+        loadCustomIptvChannels()
+    ]);
+    // A newer render started while the catalogue/IndexedDB was answering.
     if (ticket !== renderTicket) return;
+    customChannelsCache = custom;
+    iptvList.innerHTML = "";
+
     const filteredCustom = [];
-    customChannelsCache.forEach((channel, index) => {
-        if (channel.nsfw && !unlocked) return;
-        if (!channelMatchesSearch(channel, filter)) return;
-        filteredCustom.push({ channel, index });
-    });
+    if (includeCustom) {
+        customChannelsCache.forEach((channel, index) => {
+            if (channel.nsfw && !unlocked) return;
+            if (!channelMatchesSearch(channel, filter)) return;
+            filteredCustom.push({ channel, index });
+        });
+    }
 
     // Built-in catalogue (wasm side: C++ filters, pages and renders)
-    const builtinTotal = window.pwaIptvFilteredCount
-        ? window.pwaIptvFilteredCount(filter, unlocked)
+    const builtinTotal = catalogueReady && window.pwaIptvFilteredCount
+        ? window.pwaIptvFilteredCount(filter, unlocked, kindId)
         : 0;
 
     const total = filteredCustom.length + builtinTotal;
@@ -478,18 +543,18 @@ async function renderIPTVList(searchFilter = "", page = undefined) {
     }
 
     // 2. built-in slice of this page
-    if (window.pwaWasm && window.pwaWasm.failed && iptvPage === 0) {
+    if (!catalogueReady && iptvPage === 0) {
         const notice = document.createElement("li");
         notice.className = "iptv-hint";
         notice.textContent = t('iptvCatalogueUnavailable',
-            "The built-in channel list (pwaplayer.wasm) could not be loaded, so only your own channels are shown.");
+            "The built-in channel list (iptvchannels.json) could not be loaded, so only your own channels are shown.");
         iptvList.appendChild(notice);
     }
     if (end > filteredCustom.length) {
         const builtinStart = Math.max(0, start - filteredCustom.length);
         const builtinTake = end - Math.max(start, filteredCustom.length);
         const rendered = window.pwaIptvRenderPage
-            ? window.pwaIptvRenderPage(filter, builtinStart, builtinTake, unlocked, window.pwaLangId())
+            ? window.pwaIptvRenderPage(filter, builtinStart, builtinTake, unlocked, window.pwaLangId(), kindId)
             : null;
         if (rendered && rendered.html) {
             iptvList.insertAdjacentHTML("beforeend", rendered.html);
@@ -740,11 +805,25 @@ function renderIPTVListSync(searchFilter = "") {
 window.renderIPTVList = renderIPTVList;
 window.getIptvChannelsPerPage = getIptvChannelsPerPage;
 
-// Initial render — wait for the WebAssembly catalogue, then draw page 1.
-if (window.pwaWasmReady) {
-    window.pwaWasmReady.then(() => renderIPTVList());
-} else {
-    renderIPTVList();
+// Load/render only when the view becomes visible. switchView(), popstate and
+// the side-panel sheet all toggle the "hidden" class, so one observer covers
+// every entry point without fetching the catalogue at startup.
+const iptvView = document.getElementById("iptvView");
+if (iptvView) {
+    let wasVisible = !iptvView.classList.contains("hidden");
+    const viewObserver = new MutationObserver(() => {
+        const visible = !iptvView.classList.contains("hidden");
+        if (visible && !wasVisible) {
+            renderIPTVList(iptvSearch.value.trim().toLowerCase(), iptvPage);
+        }
+        wasVisible = visible;
+    });
+    viewObserver.observe(iptvView, { attributes: true, attributeFilter: ["class"] });
+    // Covers a view that is already visible when the module runs (startup view
+    // or a restored history entry): the observer would only see later changes.
+    if (wasVisible) {
+        renderIPTVList(iptvSearch.value.trim().toLowerCase(), iptvPage);
+    }
 }
 
 // Re-render when the language changes so localized channel names update.

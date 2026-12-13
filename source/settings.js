@@ -1232,6 +1232,7 @@ function getProfileSettingsKeys() {
         "networkRetryCount",
         "iptvSourceRetryCount",
         "iptvChannelsPerPage",
+        "iptvChannelKind",
         "retryDelay",
         "retryBeforeSrcReset",
         "defaultPlaylist"
@@ -1288,6 +1289,7 @@ function createDefaultProfileData() {
             networkRetryCount: DEFAULT_NETWORK_RETRY_COUNT.toString(),
             iptvSourceRetryCount: DEFAULT_IPTV_SOURCE_RETRY_COUNT.toString(),
             iptvChannelsPerPage: DEFAULT_IPTV_CHANNELS_PER_PAGE.toString(),
+            iptvChannelKind: "tv",
             retryDelay: DEFAULT_RETRY_DELAY.toString(),
             retryBeforeSrcReset: DEFAULT_RETRY_BEFORE_SRC_RESET.toString()
         },
