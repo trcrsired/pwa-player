@@ -230,9 +230,10 @@ the catalogue pipeline, but not the data itself:
   `iptvChannelsPerPage` (default 50, `0` = no paging) lives in Settings and the profile key list.
 - **URL classification** (`pwa_url_flags`) also lives in C++: `wasm.js` exposes `pwaUrlFlags()/isIpAddressUrl()/
   isPlainHttpUrl()`, so the IP/HTTP badges on custom channels use the exact same host parser as the built-in ones.
-- **CCTV** rows carry the official CDN HLS URLs (`ldncctvwbcd` / `ldocctvwbcd` / `ldcctvwbcd`, one primary plus a
-  backup host) discovered from the live page's VDN API, alongside the original restream URLs. The HLS manifests and
-  segments are plain (no token/referer), so they play directly; the page itself refuses to run in an iframe.
+- **CCTV** rows use working non-DRM restreams (H.264 video verified with ffprobe). The official page's VDN API
+  (`vdnx.live.cntv.cn/api/v3/vdn/live`) only returns `hls_cdrm` URLs: their audio track is clear but the video is
+  CCTV-DRM encrypted, so a normal `<video>`/hls.js plays sound only. The `wbnd` non-DRM CDN paths are dead, and the
+  live page refuses to run in an iframe. Add extra verified restream URLs rather than the `cdrm` ones.
 - Only `random_get` is imported from wasi; `wasm.js` provides it (plus `proc_exit`/`clock_time_get`).
 
 Measured (`node --expose-gc build/bench_iptv_memory.js`): `JSON.parse` keeps the catalogue as a GC-traced JS object

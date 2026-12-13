@@ -69,11 +69,12 @@ async function main() {
 
     const cctv1 = curated.find((ch) => ch.name === "CCTV-1 (CCTV-1 综合)");
     check(!!cctv1, "CCTV-1 is still present");
-    check(!!cctv1 && channelUrls(cctv1).some((url) => url.includes("cdrmldcctv1_1")),
-        "CCTV-1 has the official CDN HLS URL");
     check(!!cctv1 && channelUrls(cctv1).some((url) => url.includes("63.141.230.178")),
         "CCTV-1 keeps its original stream URL");
-    check(curated.some((ch) => /^CCTV America/.test(ch.name)), "CCTV America is present");
+    check(!!cctv1 && channelUrls(cctv1).some((url) => url.includes("38.75.136.137")),
+        "CCTV-1 has an extra verified non-DRM stream");
+    const drmUrls = curated.flatMap(channelUrls).filter((url) => url.includes("cdrmld"));
+    check(drmUrls.length === 0, "no audio-only CCTV DRM URLs remain");
     const pageUrls = curated.flatMap(channelUrls).filter((url) => url.includes("tv.cctv.com/live/"));
     check(pageUrls.length === 0, "no non-working CCTV iframe page URLs remain");
 
