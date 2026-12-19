@@ -1299,6 +1299,9 @@ function showStorageDirMenu(entry, dirName, button) {
         menuItems.push(`<div class="menu-item" data-action="play-keep-open">${t('playKeepPanel', 'Play (keep panel open)')}</div>`);
         menuItems.push(`<div class="menu-item" data-action="add">${t('addToPlaylist', 'Add to Playlist')}</div>`);
         menuItems.push(`<div class="menu-item" data-action="export">${t('export', 'Export')}</div>`);
+        if (entry.schema === "external_storage") {
+            menuItems.push(`<div class="menu-item" data-action="export-musicbox">${t('exportMusicBox', 'Export as WoW MusicBox')}</div>`);
+        }
         menuItems.push(`<div class="menu-item" data-action="share">${t('share', 'Share')}</div>`);
         menuItems.push(`<div class="menu-item" data-action="copy">${t('copy', 'Copy')}</div>`);
         // Only show rename if both allowModification and allowFolderRename are true, OR for mount rename
@@ -1397,6 +1400,12 @@ function showStorageDirMenu(entry, dirName, button) {
                     await exportDirectory(entry, dirName, parent);
                 }
                 closeMenu();
+                return;
+            }
+
+            if (action === "export-musicbox") {
+                closeMenu();
+                await exportStorageDirectoryToMusicBox(entry, dirName, parent);
                 return;
             }
 
@@ -1943,6 +1952,9 @@ function showStorageFileMenu(entry, name, handle, fullPath, button) {
         menuItems.push(`<div class="menu-item" data-action="load-subtitle">${icon("subtitles")} ${t('loadSubtitles', 'Load Subtitles')}</div>`);
     }
     menuItems.push(`<div class="menu-item" data-action="export">${t('export', 'Export')}</div>`);
+    if (entry.schema === "external_storage" && typeof musicBoxIsAudioFile === "function" && musicBoxIsAudioFile(name)) {
+        menuItems.push(`<div class="menu-item" data-action="export-musicbox">${t('exportMusicBox', 'Export as WoW MusicBox')}</div>`);
+    }
     menuItems.push(`<div class="menu-item" data-action="share">${t('share', 'Share')}</div>`);
     menuItems.push(`<div class="menu-item" data-action="copy">${t('copy', 'Copy')}</div>`);
     if (entry.allowFileRename !== false) {
@@ -2068,6 +2080,12 @@ function showStorageFileMenu(entry, name, handle, fullPath, button) {
                         alert(t('failedToExport', "Failed to export file."));
                     }
                 }
+            }
+
+            if (action === "export-musicbox") {
+                closeMenu();
+                await exportStorageFileToMusicBox(entry, name, handle, fullPath);
+                return;
             }
 
             if (action === "share") {

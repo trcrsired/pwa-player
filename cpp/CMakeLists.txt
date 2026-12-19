@@ -10,7 +10,7 @@ project(pwa_player_wasm LANGUAGES CXX)
 #
 #   cmake -S cpp -B cpp/build \
 #         -DCMAKE_CXX_COMPILER=clang++ \
-#         -DCMAKE_CXX_FLAGS="--config=$HOME/cfgs/wasm32-wasip1-noeh-nomtg.cfg -fherbceptions -lherbceptions -flto=thin -s" \
+#         -DCMAKE_CXX_FLAGS="--config=$HOME/cfgs/wasm32-wasip1-noeh-nomtg.cfg -flto=thin -s" \
 #         -DFAST_IO_DIR=$HOME/libraries/fast_io
 #   cmake --build cpp/build
 

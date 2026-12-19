@@ -2,8 +2,10 @@
  * pwa-player WebAssembly core.
  *
  * Build:
- *   clang++ --config=$HOME/cfgs/wasm32-wasip1-noeh-nomtg.cfg -fherbceptions -lherbceptions \
- *           -flto=thin -s -O3 -nostartfiles -Wl,--no-entry ... -o pwaplayer.wasm pwaplayer.cpp
+ *   clang++ -O3 -s -flto=thin --config=$HOME/cfgs/wasm32-wasip1-noeh-nomtg.cfg \
+ *           -fno-exceptions -fno-rtti -fno-unwind-tables \
+ *           -fno-asynchronous-unwind-tables -fno-ident \
+ *           -nostartfiles -Wl,--no-entry ... -o pwaplayer.wasm pwaplayer.cpp
  *   (see cpp/build.sh / cpp/CMakeLists.txt)
  *
  * Responsibilities:

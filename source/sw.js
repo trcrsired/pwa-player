@@ -1,4 +1,4 @@
-const PWAPLAYER_VERSION = "498";
+const PWAPLAYER_VERSION = "499";
 const CACHE_NAME = `pwa-player-cache-v${PWAPLAYER_VERSION}`;
 const urlsToCache = [
   "./",
@@ -13,6 +13,7 @@ const urlsToCache = [
   "./embeddedplayer.js",
   "./storage.js",
   "./playlist.js",
+  "./musicbox.js",
   "./iptv.js",
   "./extrafeatures.js",
   "./wakelock.js",

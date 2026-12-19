@@ -425,5 +425,18 @@
   "iconStyle": "アイコン",
   "iconStyleSvg": "SVG（既定）",
   "iconStyleEmoji": "絵文字",
-  "iconStyleHint": "アイコンは既定で SVG です。絵文字のグリフはカラー絵文字フォントに依存し、一部の Linux ディストリビューションには入っていないため、空白の四角として表示されます。絵文字アイコンは 1 つがテキストノード 1 個で済むため、ページの要素数が約 800 減り、レンダラのメモリも数 MB 節約できます。環境で正しく表示できる場合は切り替えてください。"
+  "iconStyleHint": "アイコンは既定で SVG です。絵文字のグリフはカラー絵文字フォントに依存し、一部の Linux ディストリビューションには入っていないため、空白の四角として表示されます。絵文字アイコンは 1 つがテキストノード 1 個で済むため、ページの要素数が約 800 減り、レンダラのメモリも数 MB 節約できます。環境で正しく表示できる場合は切り替えてください。",
+  "exportMusicBox": "WoW MusicBox としてエクスポート",
+  "musicBoxPrefixPrompt": "WoW 音楽パスのプレフィックス（このプレフィックスからの相対パスでエクスポートされます）：",
+  "musicBoxExportTitle": "MusicBox WoW アドオン プレイリスト",
+  "musicBoxExportMessage": "{count} 個の音声ファイルを MusicBox WoW アドオン用にエクスポートしました。Lua テーブルを AceOptions の MusicBox -> PWA Player にコピーしてください。\nMusicBox: https://github.com/trcrsired/MusicBox\nhttps://www.curseforge.com/wow/addons/musicbox",
+  "musicBoxExportSkipped": "{count} 個のファイルをスキップしました。",
+  "musicBoxExportProgress": "音声の長さを読み取り中... {current}/{total}",
+  "musicBoxNoAudioFiles": "エクスポートできる音声ファイルが見つかりません。",
+  "musicBoxNothingToExport": "エクスポート可能な音声ファイルが見つかりませんでした。外部ストレージ内の音声ファイルのみ MusicBox WoW アドオン用にエクスポートできます。",
+  "musicBoxOnlyExternal": "MusicBox WoW アドオン用にエクスポートできるのは外部ストレージ内の音声ファイルのみです。先にマウントした外部ディレクトリのファイルをプレイリストに追加してください。",
+  "musicBoxUnsupportedStorage": "WoW MusicBox へのエクスポートは外部ストレージのフォルダーとファイルでのみ利用できます。",
+  "musicBoxAudioOnly": "MusicBox WoW アドオン用にエクスポートできるのは音声ファイルのみです。",
+  "musicBoxMountMissing": "外部ディレクトリ「{name}」はマウントされていません。",
+  "musicBoxPermissionDenied": "外部ディレクトリ「{name}」の権限が拒否されました。"
 }

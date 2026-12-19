@@ -840,6 +840,32 @@ body.side-off #configOptions {
 .glass-dialog-input:focus {
     border-color: var(--accent);
 }
+.glass-dialog.wide {
+    width: min(640px, 92vw);
+    max-width: min(640px, 92vw);
+}
+.glass-dialog-textarea {
+    width: 100%;
+    box-sizing: border-box;
+    min-height: 220px;
+    max-height: 46vh;
+    margin-bottom: 14px;
+    padding: 8px 10px;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    font-size: 12.5px;
+    line-height: 1.45;
+    white-space: pre;
+    overflow: auto;
+    resize: vertical;
+    color: var(--color-fg);
+    background: var(--color-hover);
+    border: 1px solid var(--glass-border);
+    border-radius: 10px;
+    outline: none;
+}
+.glass-dialog-textarea:focus {
+    border-color: var(--accent);
+}
 .glass-dialog-btns {
     display: flex;
     justify-content: center;

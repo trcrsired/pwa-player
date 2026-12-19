@@ -3,8 +3,10 @@
 #
 # Mirrors the WasmPass (https://github.com/trcrsired/WasmPass) setup: a
 # wasm32-wasip1 sysroot through a clang --config file, exceptions and RTTI
-# off (herbceptions are used instead of C++ exceptions), LTO and a stripped
-# binary.
+# off, LTO and a stripped binary. Build command:
+#   clang++ -O3 -s -flto=thin --config=$HOME/cfgs/wasm32-wasip1-noeh-nomtg.cfg \
+#       -fno-exceptions -fno-rtti -fno-unwind-tables \
+#       -fno-asynchronous-unwind-tables -fno-ident
 #
 # Usage: sh cpp/build.sh [project_root]
 set -eu
@@ -51,8 +53,7 @@ mkdir -p "$ROOT/source"
 
 # shellcheck disable=SC2086
 "$CXX" --config="$CONFIG" \
-    -fherbceptions -lherbceptions \
-    -O3 -flto=thin -s \
+    -O3 -s -flto=thin \
     -fno-exceptions -fno-rtti \
     -fno-unwind-tables -fno-asynchronous-unwind-tables -fno-ident \
     -nostartfiles -Wl,--no-entry \

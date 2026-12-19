@@ -492,6 +492,7 @@ function showPlaylistHeaderMenu(playlistName, button) {
         <div class="menu-item" data-action="rename">${t('rename', 'Rename')}</div>
         <div class="menu-item" data-action="duplicate">${t('duplicate', 'Duplicate')}</div>
         <div class="menu-item" data-action="export">${t('export', 'Export')}</div>
+        <div class="menu-item" data-action="export-musicbox">${t('exportMusicBox', 'Export as WoW MusicBox')}</div>
         <div class="menu-item" data-action="add-all-to-playlist">${t('addAllToPlaylist', 'Add All to Playlist')}</div>
         <div class="menu-item" data-action="import-from-now-playing">${t('importFromNowPlaying', 'Import from Now Playing')}</div>
         <div class="menu-item danger" data-action="delete">${t('remove', 'Remove')}</div>
@@ -622,6 +623,12 @@ function showPlaylistHeaderMenu(playlistName, button) {
                 const json = JSON.stringify(playlists[playlistName], null, 2);
                 console.log("EXPORT PLAYLIST:", json);
                 alert(t('exportedToConsole', 'Playlist exported to console.'));
+            }
+
+            if (action === "export-musicbox") {
+                closeMenu();
+                await exportPlaylistToMusicBox(playlistName);
+                return;
             }
 
             if (action === "add-all-to-playlist") {

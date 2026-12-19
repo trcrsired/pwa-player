@@ -129,10 +129,112 @@ function pickOption(title, options) {
         .then(i => (i >= 0 ? i : null));
 }
 
+// Modal with a read-only textarea and a Copy button. Used for generated
+// exports (e.g. the WoW MusicBox Lua playlist) so the text can be inspected
+// and copied without leaving the dialog open to raw console output.
+function glassCopyDialog(opts) {
+    return new Promise((resolve) => {
+        if (!document.body) { resolve(null); return; }
+
+        const backdrop = document.createElement("div");
+        backdrop.className = "glass-dialog-backdrop";
+
+        const dlg = document.createElement("div");
+        dlg.className = "glass-dialog wide";
+        dlg.setAttribute("role", "dialog");
+        dlg.tabIndex = -1;
+
+        if (opts.title) {
+            const h = document.createElement("div");
+            h.className = "glass-dialog-title";
+            h.textContent = opts.title;
+            dlg.appendChild(h);
+        }
+
+        if (opts.message) {
+            const msg = document.createElement("div");
+            msg.className = "glass-dialog-msg";
+            msg.textContent = opts.message;
+            dlg.appendChild(msg);
+        }
+
+        const textarea = document.createElement("textarea");
+        textarea.className = "glass-dialog-textarea";
+        textarea.value = opts.text || "";
+        textarea.readOnly = true;
+        textarea.spellcheck = false;
+        textarea.setAttribute("wrap", "off");
+        textarea.setAttribute("aria-label", opts.title || "");
+        dlg.appendChild(textarea);
+
+        const close = (value) => {
+            window.removeEventListener("keydown", onKey, true);
+            backdrop.remove();
+            resolve(value);
+        };
+
+        const btns = document.createElement("div");
+        btns.className = "glass-dialog-btns";
+
+        const copyBtn = document.createElement("button");
+        copyBtn.className = "dlg-btn primary";
+        copyBtn.textContent = opts.copyLabel || dt('copy', 'Copy');
+        copyBtn.addEventListener("click", async () => {
+            let copied = false;
+            try {
+                await navigator.clipboard.writeText(textarea.value);
+                copied = true;
+            } catch (e) {
+                textarea.focus();
+                textarea.select();
+                try {
+                    copied = document.execCommand("copy");
+                } catch (e2) {
+                    copied = false;
+                }
+            }
+            if (copied) {
+                copyBtn.textContent = opts.copiedMessage || dt('copied', 'Copied');
+                if (typeof showToast === "function") {
+                    showToast(opts.copiedMessage || dt('copied', 'Copied'));
+                }
+            }
+        });
+
+        const closeBtn = document.createElement("button");
+        closeBtn.className = "dlg-btn";
+        closeBtn.textContent = opts.closeLabel || dt('close', 'Close');
+        closeBtn.addEventListener("click", () => close(null));
+
+        btns.appendChild(copyBtn);
+        btns.appendChild(closeBtn);
+        dlg.appendChild(btns);
+
+        const onKey = (e) => {
+            if (e.code === "Escape") {
+                e.stopPropagation();
+                e.preventDefault();
+                close(null);
+            }
+        };
+        window.addEventListener("keydown", onKey, true);
+
+        backdrop.addEventListener("pointerdown", (e) => {
+            if (e.target === backdrop) close(null);
+        });
+
+        backdrop.appendChild(dlg);
+        document.body.appendChild(backdrop);
+        textarea.focus();
+        textarea.select();
+    });
+}
+
 window.glassAlert = glassAlert;
 window.glassConfirm = glassConfirm;
 window.glassPrompt = glassPrompt;
 window.pickOption = pickOption;
+window.glassCopyDialog = glassCopyDialog;
 
 // Route all legacy alert() calls through the glass dialog (non-blocking;
 // alert's return value is unused everywhere in this codebase)

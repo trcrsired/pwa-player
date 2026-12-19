@@ -428,5 +428,18 @@
   "iconStyle": "图标",
   "iconStyleSvg": "SVG（默认）",
   "iconStyleEmoji": "Emoji 表情",
-  "iconStyleHint": "图标默认为 SVG：Emoji 字形需要彩色 Emoji 字体，部分 Linux 发行版并未安装，此时图标会显示为空白方块。Emoji 图标每个只占一个文本节点，可让页面少约 800 个元素、渲染内存少几 MB；如果你的系统能正常显示 Emoji，仍可切换回去。"
+  "iconStyleHint": "图标默认为 SVG：Emoji 字形需要彩色 Emoji 字体，部分 Linux 发行版并未安装，此时图标会显示为空白方块。Emoji 图标每个只占一个文本节点，可让页面少约 800 个元素、渲染内存少几 MB；如果你的系统能正常显示 Emoji，仍可切换回去。",
+  "exportMusicBox": "导出为 WoW MusicBox",
+  "musicBoxPrefixPrompt": "WoW 音乐路径前缀（文件将按此前缀导出）：",
+  "musicBoxExportTitle": "MusicBox WoW 插件播放列表",
+  "musicBoxExportMessage": "已为 MusicBox WoW 插件导出 {count} 个音频文件。请将 Lua 表复制到 AceOptions 中的 MusicBox -> PWA Player 选项。\nMusicBox: https://github.com/trcrsired/MusicBox\nhttps://www.curseforge.com/wow/addons/musicbox",
+  "musicBoxExportSkipped": "已跳过 {count} 个文件。",
+  "musicBoxExportProgress": "正在读取音频时长... {current}/{total}",
+  "musicBoxNoAudioFiles": "没有可导出的音频文件。",
+  "musicBoxNothingToExport": "未找到可导出的音频文件。只有外部存储中的音频文件才能导出给 MusicBox WoW 插件。",
+  "musicBoxOnlyExternal": "只有外部存储中的音频文件才能导出给 MusicBox WoW 插件。请先将挂载的外部目录中的文件添加到播放列表。",
+  "musicBoxUnsupportedStorage": "WoW MusicBox 导出仅适用于外部存储的文件夹和文件。",
+  "musicBoxAudioOnly": "只有音频文件可以导出给 MusicBox WoW 插件。",
+  "musicBoxMountMissing": "外部目录“{name}”未挂载。",
+  "musicBoxPermissionDenied": "外部目录“{name}”权限被拒绝。"
 }
