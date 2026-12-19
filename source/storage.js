@@ -1277,6 +1277,44 @@ window.positionMenu = function(menu, button) {
     return true; // Menu was created
 };
 
+window.setupContextSubmenu = function(menu) {
+    menu.querySelectorAll(".menu-item.has-submenu").forEach(item => {
+        const submenu = item.querySelector(":scope > .context-submenu");
+        if (!submenu) return;
+        const place = () => {
+            submenu.classList.remove("open-left");
+            submenu.style.marginTop = "";
+            const prevDisplay = submenu.style.display;
+            const prevVisibility = submenu.style.visibility;
+            submenu.style.display = "block";
+            submenu.style.visibility = "hidden";
+            const itemRect = item.getBoundingClientRect();
+            const subRect = submenu.getBoundingClientRect();
+            if (itemRect.right + subRect.width > window.innerWidth - 8) {
+                submenu.classList.add("open-left");
+            }
+            let offset = 0;
+            if (itemRect.top + subRect.height > window.innerHeight - 8) {
+                offset = window.innerHeight - 8 - itemRect.top - subRect.height;
+            }
+            if (itemRect.top + offset < 8) {
+                offset = 8 - itemRect.top;
+            }
+            submenu.style.marginTop = offset + "px";
+            submenu.style.display = prevDisplay;
+            submenu.style.visibility = prevVisibility;
+        };
+        item.addEventListener("mouseenter", place);
+        item.addEventListener("focusin", place);
+        item.addEventListener("click", (e) => {
+            if (e.target.closest(".context-submenu")) return;
+            e.stopPropagation();
+            item.classList.add("submenu-open");
+            place();
+        });
+    });
+};
+
 function showStorageDirMenu(entry, dirName, button) {
     // Determine which menu items to show
     const isRoot = !dirName;
@@ -1300,7 +1338,7 @@ function showStorageDirMenu(entry, dirName, button) {
         menuItems.push(`<div class="menu-item" data-action="add">${t('addToPlaylist', 'Add to Playlist')}</div>`);
         menuItems.push(`<div class="menu-item" data-action="export">${t('export', 'Export')}</div>`);
         if (entry.schema === "external_storage") {
-            menuItems.push(`<div class="menu-item" data-action="export-musicbox">${t('exportMusicBox', 'Export as WoW MusicBox')}</div>`);
+            menuItems.push(`<div class="menu-item has-submenu"><span>${t('exportAs', 'Export as')}</span><span class="submenu-arrow">▸</span><div class="context-submenu"><div class="menu-item" data-action="export-musicbox">${t('exportMusicBox', 'WoW MusicBox')}</div></div></div>`);
         }
         menuItems.push(`<div class="menu-item" data-action="share">${t('share', 'Share')}</div>`);
         menuItems.push(`<div class="menu-item" data-action="copy">${t('copy', 'Copy')}</div>`);
@@ -1348,11 +1386,12 @@ function showStorageDirMenu(entry, dirName, button) {
     menu.innerHTML = menuItems.join("");
 
     if (!positionMenu(menu, button)) return;
+    setupContextSubmenu(menu);
 
     const closeMenu = () => menu.remove();
 
     // Menu actions
-    menu.querySelectorAll(".menu-item").forEach(item => {
+    menu.querySelectorAll(".menu-item[data-action]").forEach(item => {
         item.addEventListener("click", async () => {
             const action = item.dataset.action;
 
@@ -1953,7 +1992,7 @@ function showStorageFileMenu(entry, name, handle, fullPath, button) {
     }
     menuItems.push(`<div class="menu-item" data-action="export">${t('export', 'Export')}</div>`);
     if (entry.schema === "external_storage" && typeof musicBoxIsAudioFile === "function" && musicBoxIsAudioFile(name)) {
-        menuItems.push(`<div class="menu-item" data-action="export-musicbox">${t('exportMusicBox', 'Export as WoW MusicBox')}</div>`);
+        menuItems.push(`<div class="menu-item has-submenu"><span>${t('exportAs', 'Export as')}</span><span class="submenu-arrow">▸</span><div class="context-submenu"><div class="menu-item" data-action="export-musicbox">${t('exportMusicBox', 'WoW MusicBox')}</div></div></div>`);
     }
     menuItems.push(`<div class="menu-item" data-action="share">${t('share', 'Share')}</div>`);
     menuItems.push(`<div class="menu-item" data-action="copy">${t('copy', 'Copy')}</div>`);
@@ -1972,11 +2011,12 @@ function showStorageFileMenu(entry, name, handle, fullPath, button) {
     menu.innerHTML = menuItems.join("");
 
     if (!positionMenu(menu, button)) return;
+    setupContextSubmenu(menu);
 
     const closeMenu = () => menu.remove();
 
     // Menu actions
-    menu.querySelectorAll(".menu-item").forEach(item => {
+    menu.querySelectorAll(".menu-item[data-action]").forEach(item => {
         item.addEventListener("click", async () => {
             const isRemote = entry.schema === "remote_storage";
 

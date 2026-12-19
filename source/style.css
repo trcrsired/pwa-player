@@ -781,6 +781,45 @@ body.side-off #configOptions {
     color: var(--danger);
 }
 
+.context-menu .menu-item.has-submenu {
+    position: relative;
+    justify-content: space-between;
+}
+
+.context-menu .menu-item .submenu-arrow {
+    margin-left: auto;
+    font-size: 11px;
+    color: var(--color-dim);
+}
+
+.context-menu .context-submenu {
+    display: none;
+    position: absolute;
+    left: calc(100% - 4px);
+    top: -5px;
+    z-index: 10000;
+    min-width: 150px;
+    padding: 5px;
+    border-radius: 14px;
+    background: var(--glass-bg-strong);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow),
+                inset 0 0.5px 0 var(--glass-highlight);
+}
+
+.context-menu .context-submenu.open-left {
+    left: auto;
+    right: calc(100% - 4px);
+}
+
+.context-menu .menu-item.has-submenu:hover > .context-submenu,
+.context-menu .menu-item.has-submenu.submenu-open > .context-submenu,
+.context-menu .menu-item.has-submenu:focus-within > .context-submenu {
+    display: block;
+}
+
 /* Glass modal dialogs (alert / confirm / prompt / option picker) */
 .glass-dialog-backdrop {
     position: fixed;

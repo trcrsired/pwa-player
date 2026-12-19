@@ -430,7 +430,7 @@
   "iconStyleSvg": "SVG (default)",
   "iconStyleEmoji": "Emoji",
   "iconStyleHint": "SVG icons are the default: emoji glyphs need a colour emoji font that some Linux distributions do not install, and there they show up as empty boxes. Emoji icons are one text node each, so they keep the page about 800 elements and a few MB of renderer memory smaller - switch back if your system renders them.",
-  "exportMusicBox": "Export as WoW MusicBox",
+  "exportMusicBox": "WoW MusicBox",
   "musicBoxPrefixPrompt": "WoW music path prefix (files are exported relative to this prefix):",
   "musicBoxExportTitle": "MusicBox WoW AddOn Playlist",
   "musicBoxExportMessage": "Exported {count} audio file(s) for the MusicBox WoW add-on. Copy the Lua table into MusicBox -> PWA Player in AceOptions.\nMusicBox: https://github.com/trcrsired/MusicBox\nhttps://www.curseforge.com/wow/addons/musicbox",
@@ -442,5 +442,6 @@
   "musicBoxUnsupportedStorage": "WoW MusicBox export is only available for external storage folders and files.",
   "musicBoxAudioOnly": "Only audio files can be exported for the MusicBox WoW add-on.",
   "musicBoxMountMissing": "External directory \"{name}\" is not mounted.",
-  "musicBoxPermissionDenied": "Permission denied for external directory \"{name}\"."
+  "musicBoxPermissionDenied": "Permission denied for external directory \"{name}\".",
+  "exportAs": "Export as"
 }

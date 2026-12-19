@@ -492,7 +492,13 @@ function showPlaylistHeaderMenu(playlistName, button) {
         <div class="menu-item" data-action="rename">${t('rename', 'Rename')}</div>
         <div class="menu-item" data-action="duplicate">${t('duplicate', 'Duplicate')}</div>
         <div class="menu-item" data-action="export">${t('export', 'Export')}</div>
-        <div class="menu-item" data-action="export-musicbox">${t('exportMusicBox', 'Export as WoW MusicBox')}</div>
+        <div class="menu-item has-submenu">
+            <span>${t('exportAs', 'Export as')}</span>
+            <span class="submenu-arrow">▸</span>
+            <div class="context-submenu">
+                <div class="menu-item" data-action="export-musicbox">${t('exportMusicBox', 'WoW MusicBox')}</div>
+            </div>
+        </div>
         <div class="menu-item" data-action="add-all-to-playlist">${t('addAllToPlaylist', 'Add All to Playlist')}</div>
         <div class="menu-item" data-action="import-from-now-playing">${t('importFromNowPlaying', 'Import from Now Playing')}</div>
         <div class="menu-item danger" data-action="delete">${t('remove', 'Remove')}</div>
@@ -501,11 +507,12 @@ function showPlaylistHeaderMenu(playlistName, button) {
     `;
 
     if (!positionMenu(menu, button)) return;
+    if (typeof setupContextSubmenu === "function") setupContextSubmenu(menu);
 
     const closeMenu = () => menu.remove();
 
     // Menu actions
-    menu.querySelectorAll(".menu-item").forEach(item => {
+    menu.querySelectorAll(".menu-item[data-action]").forEach(item => {
         item.addEventListener("click", async () => {
             const action = item.dataset.action;
             const playlists = await playlists_load();
